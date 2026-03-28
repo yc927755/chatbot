@@ -1,0 +1,54 @@
+import speech_recognition as sr
+import pyttsx3
+import datetime
+
+# Initialize TTS engine
+engine = pyttsx3.init()
+engine.setProperty("rate", 175)
+engine.setProperty("voice", engine.getProperty("voices")[0].id)
+
+# Jarvis core logic
+def jarvis_response(text):
+    text = text.lower()
+    if "hello" in text:
+        return "Hello, I am Jarvis. How can I assist you?"
+    elif "your name" in text:
+        return "I am Jarvis, your universal AI assistant."
+    elif "time" in text:
+        return f"The current time is {datetime.datetime.now().strftime('%H:%M')}."
+    elif "date" in text:
+        return f"Today’s date is {datetime.datetime.now().strftime('%d %B %Y')}."
+    elif "exit" in text or "quit" in text:
+        return "Goodbye! Jarvis signing off."
+    else:
+        return "I’m still learning, but I’ll try my best to help."
+
+# Speak function
+def speak(text):
+    engine.say(text)
+    engine.runAndWait()
+
+# Listen function
+def listen():
+    recognizer = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("Listening...")
+        audio = recognizer.listen(source)
+        try:
+            return recognizer.recognize_google(audio)
+        except sr.UnknownValueError:
+            return "Sorry, I didn’t catch that."
+        except sr.RequestError:
+            return "Speech service unavailable."
+
+# Main loop
+if __name__ == "__main__":
+    speak("Hello, I am Jarvis, your AI assistant. Say something!")
+    while True:
+        query = listen()
+        print("You said:", query)
+        response = jarvis_response(query)
+        print("Jarvis:", response)
+        speak(response)
+        if "exit" in query.lower() or "quit" in query.lower():
+            break
